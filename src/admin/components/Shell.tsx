@@ -25,6 +25,7 @@ import {
   IconExternalLink,
   IconFileText,
   IconHistory,
+  IconHome,
   IconId,
   IconPalette,
   IconPhoto,
@@ -37,6 +38,7 @@ import { getState, publish, save, useDirty, useStore } from '../state';
 import type { ValidationIssue } from '../validation';
 
 const NAV = [
+  { path: '/accueil', label: 'Accueil', icon: IconHome },
   { path: '/oeuvres', label: 'Œuvres', icon: IconPalette },
   { path: '/expositions', label: 'Expositions', icon: IconPhoto },
   { path: '/cv', label: 'CV', icon: IconBriefcase },

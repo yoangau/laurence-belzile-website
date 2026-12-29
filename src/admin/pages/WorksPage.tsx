@@ -1,36 +1,14 @@
-/** Œuvres / Expositions: the feed in order, with search, filters, "Marquer vendue" and reordering. */
-import {
-  Badge,
-  Box,
-  Button,
-  Group,
-  Modal,
-  Paper,
-  Select,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-  UnstyledButton,
-} from '@mantine/core';
+/** Œuvres / Expositions: find and edit one kind of work. The order is set in "Accueil" (HomeOrderPage). */
+import { Anchor, Box, Button, Group, Modal, Select, Stack, Text, TextInput, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconAlertTriangle, IconCheck, IconEyeOff, IconPlus, IconSearch } from '@tabler/icons-react';
-import { useMemo, useState, type ReactNode } from 'react';
-import { formatDimensions, formatPrice, imageUrl, pick, titlePlain } from '../../content/format';
+import { IconCheck, IconPlus, IconSearch } from '@tabler/icons-react';
+import { useMemo, useState } from 'react';
+import { titlePlain } from '../../content/format';
 import type { Work } from '../../content/schema';
-import { MoveButtons, SortableList } from '../components/Sortable';
+import { WorkRow } from '../components/WorkRow';
 import { linkProps, navigate } from '../router';
-import { edit, save, useContent, useHasErrors, useMediaUrl } from '../state';
-import {
-  AVAILABILITY_COLORS,
-  AVAILABILITY_LABELS,
-  KIND,
-  moveWork,
-  newWork,
-  nextWorkId,
-  updateArtwork,
-  type Kind,
-} from '../works';
+import { edit, save, useContent } from '../state';
+import { AVAILABILITY_LABELS, KIND, newWork, nextWorkId, updateArtwork, type Kind } from '../works';
 
 const ALL = 'all';
 
@@ -53,20 +31,17 @@ export function WorksPage({ kind }: { kind: Kind }) {
   );
   const filtered = visible.length !== all.length;
 
-  const onMove = (from: number, to: number) => {
-    const target = visible[to];
-    const work = visible[from];
-    if (work && target) moveWork(work.id, target.id, to < from ? 'up' : 'down');
-  };
-
   return (
     <Stack gap="md">
       <Group justify="space-between" align="flex-end">
         <div>
           <Title order={1}>{KIND[kind].plural}</Title>
           <Text c="dimmed" size="sm">
-            {filtered ? `${visible.length} sur ${all.length}` : `${all.length} au total`} · dans l’ordre du site, la
-            plus récente en haut
+            {filtered ? `${visible.length} sur ${all.length}` : `${all.length} au total`} · l’ordre du site se change
+            dans{' '}
+            <Anchor {...linkProps('/accueil')} inherit underline="always">
+              Accueil
+            </Anchor>
           </Text>
         </div>
         <Button leftSection={<IconPlus size={18} />} onClick={() => setCreating(true)}>
@@ -106,29 +81,34 @@ export function WorksPage({ kind }: { kind: Kind }) {
           w={180}
         />
       </Group>
-      {filtered && (
-        <Text size="xs" c="dimmed">
-          Liste filtrée : un déplacement place l’élément juste avant ou après son voisin visible.
-        </Text>
-      )}
-
       {visible.length === 0 ? (
         <Text c="dimmed" ta="center" py="xl">
           Aucun résultat.
         </Text>
       ) : (
-        <SortableList items={visible} getId={(w) => w.id} onMove={onMove} container={(rows) => <Box>{rows}</Box>}>
-          {(work, index, handle) => (
+        <Box>
+          {visible.map((work) => (
             <WorkRow
+              key={work.id}
               work={work}
               index={content.works.indexOf(work)}
-              position={index}
-              count={visible.length}
-              onMove={onMove}
-              handle={handle}
+              actions={
+                work.kind === 'artwork' && work.availability === 'available' ? (
+                  <Button
+                    size="compact-sm"
+                    variant="default"
+                    onClick={() => void markSold(work)}
+                    className="lb-sold-button"
+                  >
+                    Marquer vendue
+                  </Button>
+                ) : (
+                  <Box className="lb-sold-button" aria-hidden />
+                )
+              }
             />
-          )}
-        </SortableList>
+          ))}
+        </Box>
       )}
 
       <NewWorkModal kind={kind} opened={creating} onClose={() => setCreating(false)} />
@@ -165,76 +145,6 @@ const markSold = async (work: Work) => {
     autoClose: 8000,
   });
 };
-
-type RowProps = {
-  work: Work;
-  /** Index in content.works (for validation paths). */
-  index: number;
-  /** Index in the visible list. */
-  position: number;
-  count: number;
-  onMove: (from: number, to: number) => void;
-  handle: ReactNode;
-};
-
-function WorkRow({ work, index, position, count, onMove, handle }: RowProps) {
-  const mediaUrl = useMediaUrl();
-  const hasErrors = useHasErrors(`works.${index}.`);
-  const image = work.images[0];
-  const path = `${KIND[work.kind].path}/${work.id}`;
-  const title = titlePlain(work, 'fr');
-  const details =
-    work.kind === 'artwork'
-      ? [pick(work.medium, 'fr'), formatDimensions(work.dimensions), work.price ? formatPrice(work.price, 'fr') : '']
-      : [work.venue ?? ''];
-
-  return (
-    <Paper withBorder p="xs" mb={6} radius="sm" className="lb-row">
-      <Group gap="sm" wrap="nowrap" align="center">
-        {handle}
-        <UnstyledButton {...linkProps(path)} component="a" className="lb-row-link" aria-label={`Modifier ${title}`}>
-          <Box className="lb-thumb" style={{ backgroundColor: image?.color ?? '#eee' }}>
-            {image && <img src={imageUrl(mediaUrl, image, Math.min(...image.widths))} alt="" loading="lazy" />}
-          </Box>
-          <Box style={{ minWidth: 0 }}>
-            <Text fw={500} fs={work.title.fr ? 'italic' : undefined} truncate>
-              {title}
-            </Text>
-            <Text size="xs" c="dimmed" truncate>
-              {work.id} · {work.year}
-              {details.filter(Boolean).map((d) => ` · ${d}`)}
-            </Text>
-          </Box>
-        </UnstyledButton>
-        <Group gap={6} wrap="nowrap" className="lb-row-badges">
-          {hasErrors && (
-            <Badge color="red" variant="light" leftSection={<IconAlertTriangle size={12} />}>
-              À corriger
-            </Badge>
-          )}
-          {work.hidden && (
-            <Badge color="gray" variant="outline" leftSection={<IconEyeOff size={12} />}>
-              Masquée
-            </Badge>
-          )}
-          {work.kind === 'artwork' && (
-            <Badge color={AVAILABILITY_COLORS[work.availability]} variant="light">
-              {AVAILABILITY_LABELS[work.availability]}
-            </Badge>
-          )}
-        </Group>
-        {work.kind === 'artwork' && work.availability === 'available' ? (
-          <Button size="compact-sm" variant="default" onClick={() => void markSold(work)} className="lb-sold-button">
-            Marquer vendue
-          </Button>
-        ) : (
-          <Box className="lb-sold-button" aria-hidden />
-        )}
-        <MoveButtons index={position} count={count} onMove={onMove} />
-      </Group>
-    </Paper>
-  );
-}
 
 function NewWorkModal({ kind, opened, onClose }: { kind: Kind; opened: boolean; onClose: () => void }) {
   const content = useContent();
@@ -275,7 +185,7 @@ function NewWorkModal({ kind, opened, onClose }: { kind: Kind; opened: boolean; 
             data-autofocus
           />
           <Text size="sm" c="dimmed">
-            L’{KIND[kind].one} sera ajoutée en haut de la liste. Ajoutez au moins une image avant d’enregistrer.
+            L’{KIND[kind].one} sera ajoutée tout en haut de l’Accueil. Ajoutez au moins une image avant d’enregistrer.
           </Text>
           <Group justify="flex-end">
             <Button variant="default" onClick={onClose}>

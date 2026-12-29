@@ -80,3 +80,12 @@ test('old URLs still work', async ({ request }) => {
     expect(res.status(), path).toBe(301);
   }
 });
+
+test('the exhibitions page follows the home page order', async ({ page }) => {
+  const hrefs = () => page.locator('[data-feed] a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+  await page.goto('/exhibitions');
+  const exhibitions = await hrefs();
+  expect(exhibitions.length).toBeGreaterThan(1);
+  await page.goto('/');
+  expect((await hrefs()).filter((href) => exhibitions.includes(href))).toEqual(exhibitions);
+});

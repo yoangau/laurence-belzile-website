@@ -17,6 +17,7 @@ import { BioPage } from './pages/BioPage';
 import { CvPage } from './pages/CvPage';
 import { DocumentsPage } from './pages/DocumentsPage';
 import { HistoryPage } from './pages/HistoryPage';
+import { HomeOrderPage } from './pages/HomeOrderPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SubscribersPage } from './pages/SubscribersPage';
 import { WorkEditor } from './pages/WorkEditor';
@@ -95,6 +96,8 @@ function Routes() {
     if (editor) return <WorkEditor key={editor.id} kind={kind} id={editor.id!} />;
   }
   switch (path) {
+    case '/accueil':
+      return <HomeOrderPage />;
     case '/cv':
       return <CvPage />;
     case '/bio':

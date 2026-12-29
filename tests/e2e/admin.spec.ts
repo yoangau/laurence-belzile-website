@@ -80,10 +80,14 @@ test('mark a work as sold from the list', async ({ page, request }) => {
   expect(saved.kind === 'artwork' && saved.price).toBe(work.kind === 'artwork' ? work.price : undefined);
 });
 
-test('reorder works by keyboard drag and with the arrow buttons', async ({ page, request }) => {
-  const ids = original.content.works.filter((w) => w.kind === 'artwork').map((w) => w.id);
+test('reorder the home page by keyboard drag and with the arrow buttons', async ({ page, request }) => {
+  const ids = original.content.works.map((w) => w.id);
   await page.goto('/admin/oeuvres');
-  // "Descendre" on the first artwork swaps it with the second: [1, 0, 2].
+  // The per-kind lists don't reorder: that only happens in "Accueil".
+  await expect(page.getByRole('button', { name: 'Descendre' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Accueil', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Accueil' })).toBeVisible();
+  // "Descendre" on the first item swaps it with the second: [1, 0, 2].
   await page.getByRole('button', { name: 'Descendre' }).first().click();
   // Keyboard drag of the (new) first row two places down: [0, 2, 1].
   const handle = page.getByRole('button', { name: 'Glisser pour déplacer' }).first();
@@ -94,8 +98,9 @@ test('reorder works by keyboard drag and with the arrow buttons', async ({ page,
   }
   await saveAndWait(page);
 
-  const order = (await getState(request)).content.works.filter((w) => w.kind === 'artwork').map((w) => w.id);
+  const order = (await getState(request)).content.works.map((w) => w.id);
   expect(order.slice(0, 3)).toEqual([ids[0], ids[2], ids[1]]);
+  await shot(page, 'accueil');
 });
 
 test('create an artwork with an uploaded image', async ({ page, request }) => {

@@ -72,7 +72,7 @@ Other commands:
 
 ## Content model in two minutes
 
-- `works` is in **display order, newest first**. Each work is an `artwork` (medium, dimensions in inches, availability, price) or an `exhibition` (venue). Both have `/projet/<id>` pages. **Ids never change** once published, because they're in URLs and purchase e-mails.
+- `works` is in **display order, newest first**, set in the admin under **Accueil**; every public page follows it. Each work is an `artwork` (medium, dimensions in inches, availability, price) or an `exhibition` (venue). Both have `/projet/<id>` pages. **Ids never change** once published, because they're in URLs and purchase e-mails.
 - Every text is `{ fr, en }`. An empty `en` shows the French text.
 - Text fields accept `*italique*`, `**gras**`, `[lien](https://…)`; long texts also accept blank-line paragraphs and `## Titre`.
 - An image is `{ id, width, height, widths, lqip, color, credit }`; its files are `img/<id>/<w>.webp` and `img/<id>/og.jpg`. A replaced image gets a new id, so files can be cached forever.
