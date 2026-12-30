@@ -39,7 +39,7 @@
     // Cloudflare Access (Zero Trust) application protecting /admin and /api/admin.
     "CF_ACCESS_TEAM_DOMAIN": "laurencebelzile.cloudflareaccess.com",
     // Set at cutover: the AUD tag of the production Access application.
-    "CF_ACCESS_AUD": "REPLACE_AT_CUTOVER",
+    "CF_ACCESS_AUD": "aab0bd6ee66ec8219caa1a9de86e8ecf529560d81d5b3662be946e5ecf39b05f",
   },
 
   "env": {
